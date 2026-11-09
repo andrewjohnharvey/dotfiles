@@ -60,6 +60,48 @@ The Niri/HDR binaries, Omarchy Quickshell, Event Horizon services/assets and
 local launcher scripts remain prerequisites from the existing machine setup.
 This repo captures its dotfiles, not a full bare-metal bootstrap.
 
+Thor's Niri HDR build is maintained in
+[andrewjohnharvey/niri](https://github.com/andrewjohnharvey/niri), on branch
+`fix/stable-always-on-hdr-metadata` (fix commit `9ae9ed9c`). The fix is submitted
+as [HDR fork PR #8](https://github.com/dividebysandwich/niri/pull/8). Its parent is
+[dividebysandwich/niri](https://github.com/dividebysandwich/niri), branch
+`hdr-smithay-master`. The fix keeps connector metadata constant in always-on HDR
+mode to avoid HDMI blackouts when fullscreen content changes. HDR auto mode
+retains content-specific metadata. Fullscreen transitions were verified working
+on Thor after logging into the patched build.
+
+Local remotes in `~/.local/share/niri-hdr/niri` are `origin` (our fork),
+`hdr-upstream` (the HDR fork), and `upstream` (standard Niri). To update the HDR
+build, start with a clean checkout, fetch the HDR fork, and rebase our branch:
+
+```sh
+cd ~/.local/share/niri-hdr/niri
+git switch fix/stable-always-on-hdr-metadata
+git fetch hdr-upstream
+git rebase hdr-upstream/hdr-smithay-master
+PKG_CONFIG_PATH="$HOME/.local/share/niri-hdr/deps/lib/pkgconfig" \
+  RUSTFLAGS="-C link-arg=-Wl,-rpath,$HOME/.local/share/niri-hdr/deps/lib" \
+  cargo rustc --release --locked --bin niri -- \
+  -C linker="$HOME/.local/share/niri-hdr/linker"
+target/release/niri validate --config ~/.config/niri-hdr/config.kdl
+```
+
+Resolve any rebase conflicts before building. Inspect dependency changes before
+updating the separate Smithay checkout; the tested build uses
+`dividebysandwich/smithay` commit `57c805c8e6d0b34601b07d89053b376905008d8a`
+and private libdisplay-info 0.2.0. See the existing machine setup in
+`~/.local/share/niri-hdr/README.txt` for its dependency and linker layout.
+After validating and testing an update, publish the rebased branch with
+`git push --force-with-lease origin fix/stable-always-on-hdr-metadata`.
+A new login to Niri HDR loads the new binary; restarting the active compositor
+closes the desktop session.
+
+[`patches/niri-hdr/stable-always-on-hdr-metadata.patch`](patches/niri-hdr/stable-always-on-hdr-metadata.patch)
+is retained as a recovery copy for base commit
+`2516a83b3eef5f3a766af5113244357a11e255a6`; the fork already contains it, so do
+not apply it again. `chezmoi apply` deploys configuration only; it does not update
+or rebuild the compositor.
+
 The active checkout on Thor is `~/dev/dotfiles`. To use that location on a
 fresh machine after cloning:
 

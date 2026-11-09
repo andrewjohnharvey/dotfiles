@@ -18,8 +18,9 @@ README.md
 .local/bin/mup
 {{ end }}
 
-# Repository validation files are not home-directory configuration.
+# Repository validation files and source patches are not home-directory configuration.
 tests
+patches
 
 {{ if ne .chezmoi.hostname "huginn" }}
 .local/bin/huginn-mup
