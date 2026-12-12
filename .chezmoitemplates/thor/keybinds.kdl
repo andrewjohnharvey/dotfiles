@@ -146,7 +146,7 @@ binds {
     // Float toggle — meh + space
     Ctrl+Shift+Alt+Space                { toggle-window-floating; }
 
-    // Superwhisper toggle via keyd (Alt+Space → F24) so Alt never leaks a bare
-    // Alt tap to Chromium/Electron/GTK windows and opens their menu bar.
-    F24 repeat=false hotkey-overlay-title="Superwhisper: start or stop dictation" { spawn "/home/andy/.local/bin/superwhisper" "niri-key" "toggle"; }
+    // Superwhisper toggle via keyd (Alt+Space → f18 / XF86Launch9) so Alt never
+    // leaks a bare Alt tap to Chromium/Electron/GTK windows and opens their menu bar.
+    XF86Launch9 repeat=false hotkey-overlay-title="Superwhisper: start or stop dictation" { spawn "/home/andy/.local/bin/superwhisper" "niri-key" "toggle"; }
 }
