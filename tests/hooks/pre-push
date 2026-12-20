@@ -1,0 +1,11 @@
+#!/bin/bash -p
+set -euo pipefail
+export PATH=/usr/bin:/bin GIT_NO_REPLACE_OBJECTS=1
+while read -r _ oid _ _; do
+    [[ $oid =~ ^0+$ ]] && continue
+    commit=$(git rev-parse --verify --end-of-options "$oid^{commit}")
+    if [[ ! -f "$(dirname "$0")/passed/$commit" ]]; then
+        echo "Unchecked push. Review this commit and run git local-check $commit" >&2
+        exit 1
+    fi
+done
