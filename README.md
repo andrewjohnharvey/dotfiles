@@ -2,6 +2,18 @@
 
 Managed with [chezmoi](https://www.chezmoi.io/).
 
+## Local verification
+
+Install Git, Bash, Python 3 and ShellCheck. From a reviewed checkout run
+`bash tests/install-hooks.sh` once per clone and again after hook changes.
+Linked worktrees share the pinned copies. Reinstalling clears prior results.
+
+Commits check staged whitespace. Review the code, run `git local-check` to
+test the exact commit in a clean checkout, then push normally. Pass a
+revision to check a different tip. The push hook rejects unchecked tips
+without executing them. Run **Validate dotfiles** manually from GitHub
+Actions for an independent check. These tests never apply the dotfiles.
+
 ## Workflow
 
 ```sh

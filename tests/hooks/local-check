@@ -1,0 +1,20 @@
+#!/bin/bash -p
+# Explicitly invoked only after reviewing the revision. Never run code from a push hook.
+set -euo pipefail
+if (( $# > 1 )); then echo 'Usage: git local-check [revision]' >&2; exit 1; fi
+export GIT_NO_REPLACE_OBJECTS=1
+commit=$(git rev-parse --verify --end-of-options "${1-HEAD}^{commit}")
+receipt="$(dirname "$0")/passed/$commit"
+rm -f -- "$receipt"
+root=$(git rev-parse --show-toplevel)
+while read -r name; do unset "$name"; done < <(git rev-parse --local-env-vars)
+tmp=$(mktemp -d)
+trap 'rm -rf -- "$tmp"' EXIT
+git -c core.hooksPath=/dev/null clone --quiet --shared --no-checkout "$root" "$tmp/tree"
+git -C "$tmp/tree" -c core.hooksPath=/dev/null checkout --quiet --detach "$commit"
+(
+    cd "$tmp/tree"
+    bash tests/validate.sh
+)
+touch "$receipt"
+echo "Validated $commit"
